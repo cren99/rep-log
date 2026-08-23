@@ -1,0 +1,1415 @@
+<title>Rep Log</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  color-scheme: light;
+  --plane:#EDEDE5; --surface:#FAFAF6; --surface-2:#F3F3EA; --surface-3:#E6E6DC;
+  --ink:#14140E; --ink-2:#56564B; --ink-3:#8A8A7C;
+  --rule:#DFDFD3; --rule-2:#C9C9BB;
+  --accent:#2434C4; --accent-soft:#E7EAFB; --on-accent:#FFFFFF;
+  --r1:#C7CFF6; --r2:#A3AEEF; --r3:#7382E5; --r4:#4657DB; --r5:#2434C4;
+  --good:#0A8A0A; --warn:#9A6A00; --crit:#C0322F;
+  --shadow:0 1px 2px rgba(20,20,14,.06);
+  --display:"Archivo",system-ui,-apple-system,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --plane:#0E0F0C; --surface:#191A14; --surface-2:#212219; --surface-3:#2A2B21;
+    --ink:#FBFBF5; --ink-2:#C2C3B4; --ink-3:#8A8A7C;
+    --rule:#2E2F26; --rule-2:#3D3E33;
+    --accent:#8895F4; --accent-soft:#232A55; --on-accent:#0E0F0C;
+    --r1:#2A3163; --r2:#37438F; --r3:#4655BE; --r4:#5F70E2; --r5:#8895F4;
+    --good:#4ED64E; --warn:#FAB219; --crit:#F07070;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0E0F0C; --surface:#191A14; --surface-2:#212219; --surface-3:#2A2B21;
+  --ink:#FBFBF5; --ink-2:#C2C3B4; --ink-3:#8A8A7C;
+  --rule:#2E2F26; --rule-2:#3D3E33;
+  --accent:#8895F4; --accent-soft:#232A55; --on-accent:#0E0F0C;
+  --r1:#2A3163; --r2:#37438F; --r3:#4655BE; --r4:#5F70E2; --r5:#8895F4;
+  --good:#4ED64E; --warn:#FAB219; --crit:#F07070;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--plane); color:var(--ink);
+  font-family:var(--body); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important}}
+
+.app{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+
+/* ---------- header ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; gap:20px;
+  padding:14px 0 12px; margin-bottom:22px;
+  background:var(--plane); border-bottom:1px solid var(--rule);
+}
+.brand{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.brand .mark{width:11px;height:22px;border-radius:2px;background:var(--accent);display:block}
+.wordmark{
+  font-family:var(--display); font-weight:700; font-size:17px;
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.tabs{display:flex;gap:2px;background:var(--surface-3);padding:3px;border-radius:9px;margin-left:auto}
+.tab{
+  border:0; background:transparent; padding:6px 15px; border-radius:6px; cursor:pointer;
+  font-family:var(--display); font-weight:600; font-size:13px; letter-spacing:.03em; color:var(--ink-2);
+}
+.tab:hover{color:var(--ink)}
+.tab.is-on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.streak-chip{
+  display:flex; align-items:baseline; gap:6px; flex:0 0 auto;
+  font-family:var(--display); font-size:13px; font-weight:600; color:var(--ink-2);
+}
+.streak-chip b{font-size:17px;color:var(--accent)}
+@media (max-width:640px){
+  .streak-chip{display:none}
+  .topbar{gap:12px;padding-top:12px}
+}
+
+/* ---------- shared ---------- */
+.eyebrow{
+  font-family:var(--display); font-size:11px; font-weight:600;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3);
+}
+.card{
+  background:var(--surface); border:1px solid var(--rule); border-radius:12px;
+  padding:20px; box-shadow:var(--shadow);
+}
+.stack{display:flex;flex-direction:column;gap:18px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.view[hidden]{display:none}
+
+/* ---------- day nav ---------- */
+.daynav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.navbtn{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--rule);
+  background:var(--surface);cursor:pointer;color:var(--ink-2);
+  display:grid;place-items:center;line-height:1;
+}
+.navbtn:hover:not(:disabled){border-color:var(--rule-2);color:var(--ink)}
+.navbtn:disabled{opacity:.35;cursor:default}
+.daylabel{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.01em}
+.daylabel .rel{color:var(--ink-3);font-weight:500;font-size:14px;margin-left:8px;letter-spacing:0}
+.textbtn{
+  border:1px solid var(--rule);background:var(--surface);border-radius:8px;
+  padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink-2);
+}
+.textbtn:hover{border-color:var(--rule-2);color:var(--ink)}
+.textbtn.is-on{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+
+/* ---------- week strip ---------- */
+.weekstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}
+.wcell{
+  border:1px solid var(--rule);background:var(--surface);border-radius:9px;
+  padding:9px 4px 8px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:7px;
+}
+.wcell:hover{border-color:var(--rule-2)}
+.wcell.is-sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wcell .wd{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.wcell .wn{font-family:var(--display);font-size:14px;font-weight:600}
+.wdot{width:100%;height:4px;border-radius:2px;background:var(--surface-3)}
+
+/* ---------- score card ---------- */
+.scorecard{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.score-figure{flex:0 0 auto;min-width:150px}
+.hero{
+  font-family:var(--display);font-weight:700;font-size:56px;line-height:1;
+  letter-spacing:-.03em;margin:6px 0 4px;
+}
+.sub{font-size:13px;color:var(--ink-2)}
+.score-meter{flex:1 1 260px;display:flex;flex-direction:column;gap:9px}
+.meter{height:12px;border-radius:6px;background:var(--r1);overflow:hidden;position:relative}
+.meter-th{position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--surface)}
+.meter-fill{height:100%;background:var(--accent);border-radius:6px;transition:width .25s ease}
+.meter-scale{display:flex;justify-content:space-between;position:relative;
+  font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.meter-thlab{position:absolute;left:80%;transform:translateX(-100%);padding-right:7px;white-space:nowrap}
+.pillbar{display:flex;flex-wrap:wrap;gap:6px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;
+  padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);
+}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ink-3);font-style:normal}
+.pill.ok i{background:var(--good)}
+.pill.part i{background:var(--warn)}
+.pill.miss i{background:var(--rule-2)}
+
+/* ---------- lanes ---------- */
+.lane{
+  background:var(--surface);border:1px solid var(--rule);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:13px;
+}
+.lane-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lane-title{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.01em}
+.lane-target{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.lane-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.lane-value{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em}
+.lane-value small{font-size:14px;font-weight:500;color:var(--ink-3);margin-left:1px;margin-right:3px}
+
+.track{position:relative;height:10px;border-radius:5px;background:var(--r1);overflow:hidden}
+.track-fill{height:100%;background:var(--accent);border-radius:5px 0 0 5px;transition:width .2s ease}
+.track-fill.full{border-radius:5px}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:var(--surface);opacity:.85}
+
+.steppers{display:flex;gap:6px;flex-wrap:wrap}
+.step{
+  border:1px solid var(--rule);background:var(--surface);border-radius:8px;
+  padding:5px 10px;font-family:var(--mono);font-size:12px;cursor:pointer;color:var(--ink-2);
+}
+.step:hover{border-color:var(--accent);color:var(--accent)}
+
+.toggle{
+  border:1px solid var(--rule);background:var(--surface);border-radius:9px;
+  padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;
+  font-size:14px;color:var(--ink-2);
+}
+.toggle:hover{border-color:var(--rule-2)}
+.toggle .box{
+  width:17px;height:17px;border-radius:5px;border:1.5px solid var(--rule-2);
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.toggle .box svg{width:11px;height:11px;opacity:0;stroke:var(--on-accent)}
+.toggle[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--ink);font-weight:500}
+.toggle[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.toggle[aria-pressed="true"] .box svg{opacity:1}
+
+.b3row{display:flex;align-items:center;gap:11px}
+.b3row .toggle{padding:8px;border-radius:8px}
+.b3input{
+  flex:1;min-width:0;border:0;border-bottom:1px solid var(--rule);background:transparent;
+  padding:6px 2px;font-size:14px;
+}
+.b3input::placeholder{color:var(--ink-3)}
+.b3input:focus{outline:none;border-bottom-color:var(--accent)}
+.b3row.done .b3input{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+.b3num{font-family:var(--mono);font-size:11px;color:var(--ink-3);width:14px;flex:0 0 auto}
+
+.habitrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hab{position:relative}
+.hab .kill{
+  position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink-3);
+  font-size:11px;line-height:1;cursor:pointer;display:none;place-items:center;padding:0;
+}
+.hab:hover .kill{display:grid}
+.hab .kill:hover{color:var(--crit);border-color:var(--crit)}
+.addhab{
+  border:1px dashed var(--rule-2);background:transparent;border-radius:9px;
+  padding:8px 13px;font-size:13px;color:var(--ink-3);cursor:pointer;
+}
+.addhab:hover{color:var(--accent);border-color:var(--accent)}
+.habform{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.habinput{
+  border:1px solid var(--accent);background:var(--surface);border-radius:9px;
+  padding:8px 11px;font-size:14px;width:190px;max-width:52vw;
+}
+.habinput:focus{outline:none;box-shadow:0 0 0 2px var(--accent-soft)}
+
+.confirmbar{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--crit);border-radius:11px;
+  padding:12px 14px;color:var(--ink);font-size:14px;
+  box-shadow:0 8px 28px rgba(0,0,0,.20);max-width:calc(100vw - 32px);
+}
+.confirmbar[hidden]{display:none}
+.textbtn.danger{border-color:var(--crit);color:var(--crit);font-weight:600}
+.textbtn.danger:hover{background:var(--crit);border-color:var(--crit);color:var(--surface)}
+.noteinput{
+  width:100%;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);
+  padding:9px 11px;font-size:14px;resize:vertical;min-height:44px;
+}
+.noteinput:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+
+/* ---------- dashboard ---------- */
+.hero-row{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.hero-row .divider{width:1px;align-self:stretch;background:var(--rule)}
+.hero-note{flex:1 1 220px;font-size:13.5px;color:var(--ink-2);max-width:46ch}
+@media (max-width:700px){.hero-row{gap:16px}.hero-row .divider{display:none}}
+
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{
+  background:var(--surface);border:1px solid var(--rule);border-radius:12px;
+  padding:15px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:5px;
+}
+.tile .tval{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.05;letter-spacing:-.02em}
+.tile .tval small{font-size:14px;font-weight:500;color:var(--ink-3)}
+.tile .tdelta{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:5px}
+.tile .tdelta.up{color:var(--good)}
+.tile .tdelta.down{color:var(--crit)}
+.spark{height:26px;width:100%;display:block;margin-top:2px}
+
+.card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h2{font-family:var(--display);font-size:15px;font-weight:600;margin:0;letter-spacing:.01em}
+.card-head .hint{font-size:12.5px;color:var(--ink-3);margin-left:auto}
+
+/* heatmap */
+.hm-scroll{overflow-x:auto;padding-bottom:4px}
+.hm{display:inline-block;min-width:100%}
+.hm-months{display:grid;grid-auto-flow:column;gap:3px;margin-left:26px;height:15px;overflow:visible}
+.hm-months span{
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  white-space:nowrap;overflow:visible;position:relative;
+}
+.hm-body{display:flex;gap:6px}
+.hm-labels{display:grid;grid-template-rows:repeat(7,14px);gap:3px;width:20px}
+.hm-labels span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);line-height:14px}
+.hm-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px}
+.cell{width:14px;height:14px;border-radius:3px;background:var(--surface-3);cursor:default}
+.cell.e{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.cell.rest{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule-2)}
+.cell.l1{background:var(--r1)} .cell.l2{background:var(--r2)} .cell.l3{background:var(--r3)}
+.cell.l4{background:var(--r4)} .cell.l5{background:var(--r5)}
+.hm-legend{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:12px;color:var(--ink-3)}
+.hm-legend .cell{cursor:default}
+
+/* column chart */
+.chart{display:flex;gap:10px}
+.yaxis{display:flex;flex-direction:column;justify-content:space-between;height:180px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);text-align:right;flex:0 0 auto}
+.yaxis span{transform:translateY(-50%)}
+.plotwrap{flex:1;min-width:0}
+.plot{position:relative;height:180px}
+.gridline{position:absolute;left:0;right:0;height:1px;background:var(--rule)}
+.baseline{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--rule-2)}
+.targetline{position:absolute;left:0;right:0;height:1px;background:var(--accent);opacity:.55}
+.targetline b{
+  position:absolute;left:0;top:-17px;font-family:var(--mono);font-size:10.5px;
+  font-weight:400;color:var(--accent);background:var(--surface);padding:0 4px;
+}
+.cols{position:absolute;inset:0;display:flex;gap:6px;align-items:flex-end}
+.col{flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%;position:relative}
+.bar{width:100%;max-width:24px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.bar.dim{background:var(--r2)}
+.collab{
+  position:absolute;bottom:100%;margin-bottom:5px;font-family:var(--display);
+  font-size:11.5px;font-weight:600;white-space:nowrap;color:var(--ink);
+}
+.xaxis{display:flex;gap:6px;margin-top:7px}
+.xaxis span{flex:1;text-align:center;font-family:var(--mono);font-size:10px;color:var(--ink-3);
+  white-space:nowrap;overflow:hidden}
+
+/* consistency */
+.cons{display:flex;flex-direction:column;gap:11px}
+.cons-row{display:grid;grid-template-columns:1fr 1fr 46px;gap:12px;align-items:center}
+@media (max-width:600px){.cons-row{grid-template-columns:1fr 1fr 42px;gap:8px}}
+.cons-label{font-size:13.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cons-track{height:10px;border-radius:5px;background:var(--r1);overflow:hidden}
+.cons-fill{height:100%;background:var(--accent);border-radius:5px}
+.cons-val{font-family:var(--display);font-weight:600;font-size:13px;text-align:right;
+  font-variant-numeric:tabular-nums}
+
+/* table view */
+details.tableview{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+details.tableview summary{cursor:pointer;font-size:13px;color:var(--ink-2);list-style:none}
+details.tableview summary::-webkit-details-marker{display:none}
+details.tableview summary::before{content:"\25B8\00A0";color:var(--ink-3)}
+details.tableview[open] summary::before{content:"\25BE\00A0"}
+.tbl-scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:right;padding:6px 9px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3)}
+td{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+td.big{color:var(--ink);font-weight:500}
+
+/* footer */
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--rule);
+  font-size:12.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.foot .grow{flex:1}
+.datatext{width:100%;min-height:110px;margin-top:10px;font-family:var(--mono);font-size:11px;
+  border:1px solid var(--rule);border-radius:8px;padding:9px;background:var(--surface-2)}
+
+/* tooltip */
+.tip{
+  position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--plane);
+  padding:7px 10px;border-radius:7px;font-size:12px;line-height:1.35;max-width:230px;
+  box-shadow:0 4px 14px rgba(0,0,0,.22);
+}
+.tip b{font-family:var(--display);font-weight:600}
+.tip[hidden]{display:none}
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="mark"></span><span class="wordmark">Rep Log</span></div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab is-on" data-view="today" role="tab" aria-selected="true">Today</button>
+      <button class="tab" data-view="dash" role="tab" aria-selected="false">Dashboard</button>
+    </nav>
+    <div class="streak-chip" id="topStreak"></div>
+  </header>
+
+  <main>
+    <!-- ============ TODAY ============ -->
+    <section id="view-today" class="view stack" role="tabpanel">
+      <div>
+        <div class="daynav">
+          <button class="navbtn" id="prevDay" aria-label="Previous day">&lsaquo;</button>
+          <button class="navbtn" id="nextDay" aria-label="Next day">&rsaquo;</button>
+          <div class="daylabel" id="dayLabel"></div>
+          <button class="textbtn" id="jumpToday" style="margin-left:auto">Today</button>
+          <button class="textbtn" id="restToggle" aria-pressed="false">Rest day</button>
+        </div>
+        <div class="weekstrip" id="weekStrip"></div>
+      </div>
+
+      <div class="card scorecard">
+        <div class="score-figure">
+          <div class="eyebrow">Day score</div>
+          <div class="hero" id="dayScore">0%</div>
+          <div class="sub" id="dayScoreSub"></div>
+        </div>
+        <div class="score-meter">
+          <div class="meter"><div class="meter-fill" id="dayMeter" style="width:0%"></div><span class="meter-th"></span></div>
+          <div class="meter-scale"><span>0%</span><span class="meter-thlab">80% counts for the streak</span><span>100%</span></div>
+          <div class="pillbar" id="pillbar"></div>
+        </div>
+      </div>
+
+      <div class="stack" id="lanes">
+        <!-- Sales -->
+        <div class="lane">
+          <div class="lane-head">
+            <span class="lane-title">Sales</span>
+            <span class="lane-target" id="salesTargetLabel">target 4h</span>
+            <span class="lane-right"><span class="lane-value" id="salesValue">0<small>h</small></span></span>
+          </div>
+          <div class="track" id="salesTrack"><div class="track-fill" id="salesFill" style="width:0%"></div></div>
+          <div class="steppers">
+            <button class="step" data-sales="-1">&minus;1h</button>
+            <button class="step" data-sales="-0.25">&minus;15m</button>
+            <button class="step" data-sales="0.25">+15m</button>
+            <button class="step" data-sales="0.5">+30m</button>
+            <button class="step" data-sales="1">+1h</button>
+            <button class="step" data-sales="reset">clear</button>
+          </div>
+        </div>
+
+        <!-- Workout -->
+        <div class="lane">
+          <div class="lane-head">
+            <span class="lane-title">Workout</span>
+            <span class="lane-target">done or not done</span>
+            <span class="lane-right">
+              <button class="toggle" id="workoutBtn" aria-pressed="false">
+                <span class="box"><svg viewBox="0 0 12 12" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3 4.6 9 10 3"/></svg></span>
+                <span id="workoutLabel">Not yet</span>
+              </button>
+            </span>
+          </div>
+          <input class="b3input" id="workoutNote" placeholder="What did you do? (push day, 5k, jiu-jitsu&hellip;)">
+        </div>
+
+        <!-- Big 3 -->
+        <div class="lane">
+          <div class="lane-head">
+            <span class="lane-title">Big 3</span>
+            <span class="lane-target">the three that move the needle</span>
+            <span class="lane-right"><span class="lane-value" id="big3Value">0<small>/3</small></span></span>
+          </div>
+          <div class="stack" style="gap:10px" id="big3Rows"></div>
+        </div>
+
+        <!-- Habits -->
+        <div class="lane">
+          <div class="lane-head">
+            <span class="lane-title">Everything else</span>
+            <span class="lane-target">small daily commitments</span>
+          </div>
+          <div class="habitrow" id="habitRow"></div>
+        </div>
+
+        <div class="lane">
+          <div class="lane-head"><span class="lane-title">Note</span></div>
+          <textarea class="noteinput" id="dayNote" placeholder="What got in the way, what worked&hellip;"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dash" class="view stack" role="tabpanel" hidden>
+      <div class="card">
+        <div class="hero-row">
+          <div class="score-figure">
+            <div class="eyebrow">Current streak</div>
+            <div class="hero" id="streakVal">0</div>
+            <div class="sub" id="streakSub"></div>
+          </div>
+          <div class="divider"></div>
+          <p class="hero-note" id="streakNote"></p>
+        </div>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Consistency</h2>
+          <span class="hint" id="hmRange"></span>
+        </div>
+        <div class="hm-scroll">
+          <div class="hm">
+            <div class="hm-months" id="hmMonths"></div>
+            <div class="hm-body">
+              <div class="hm-labels"><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span>S</span></div>
+              <div class="hm-grid" id="hmGrid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hm-legend">
+          <span>Day score</span>
+          <span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span>
+          <span class="cell l4"></span><span class="cell l5"></span>
+          <span>low &rarr; full</span>
+          <span style="margin-left:12px" class="cell rest"></span><span>rest day</span>
+          <span style="margin-left:12px" class="cell e"></span><span>no entry</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Sales hours by week</h2>
+          <span class="hint">last 12 weeks &middot; lighter bar = under target</span>
+        </div>
+        <div class="chart">
+          <div class="yaxis" id="yaxis"></div>
+          <div class="plotwrap">
+            <div class="plot" id="plot"></div>
+            <div class="xaxis" id="xaxis"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Hit rate by commitment</h2>
+          <span class="hint">last 30 days, rest days excluded</span>
+        </div>
+        <div class="cons" id="cons"></div>
+        <details class="tableview">
+          <summary>Show the last 14 days as a table</summary>
+          <div class="tbl-scroll" id="tbl"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="grow" id="footNote"></span>
+    <button class="textbtn" id="loadSample">Reload sample data</button>
+    <button class="textbtn" id="wipe">Clear everything</button>
+    <details style="width:100%">
+      <summary style="cursor:pointer;font-size:12.5px">Back up or restore your data</summary>
+      <textarea class="datatext" id="dataText" spellcheck="false"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="textbtn" id="dumpBtn">Fill with current data</button>
+        <button class="textbtn" id="restoreBtn">Restore from this text</button>
+        <span id="ioMsg" style="align-self:center"></span>
+      </div>
+    </details>
+  </footer>
+</div>
+
+<div class="confirmbar" id="confirmBar" hidden role="alertdialog" aria-labelledby="confirmMsg">
+  <span id="confirmMsg"></span>
+  <button class="textbtn danger" id="confirmYes">Yes</button>
+  <button class="textbtn" id="confirmNo">Cancel</button>
+</div>
+
+<div class="tip" id="tip" hidden></div>
+
+<script>
+"use strict";
+
+/* ============================ storage ============================ */
+const KEY = "replog.v1";
+let mem = null; // fallback when localStorage is unavailable
+function readStore(){
+  try { return localStorage.getItem(KEY); } catch(e){ return mem; }
+}
+function writeStore(v){
+  try { localStorage.setItem(KEY, v); } catch(e){ mem = v; }
+}
+function clearStore(){
+  try { localStorage.removeItem(KEY); } catch(e){}
+  mem = null;
+}
+
+/* ============================ dates ============================ */
+const DAYNAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function iso(d){
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function fromISO(s){ const p = s.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function addDays(d, n){ const x = new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+function startOfWeek(d){ // Monday
+  const x = new Date(d.getTime());
+  const wd = (x.getDay() + 6) % 7;
+  return addDays(x, -wd);
+}
+function todayISO(){ return iso(new Date()); }
+
+/* ============================ model ============================ */
+function blankDay(){
+  return { sales:0, workout:false, workoutNote:"", big3:[{t:"",d:false},{t:"",d:false},{t:"",d:false}],
+           habits:{}, rest:false, note:"" };
+}
+function defaultState(){
+  return {
+    version: 1,
+    settings: { salesTarget: 4, salesDays: 5, threshold: 0.8 },
+    habits: [ {id:"read", name:"Read 20 min"}, {id:"plan", name:"Plan tomorrow"} ],
+    days: {},
+    seeded: false
+  };
+}
+
+let state;
+function load(){
+  const raw = readStore();
+  if (!raw) return null;
+  try {
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== "object" || !s.days) return null;
+    const base = defaultState();
+    s.settings = Object.assign(base.settings, s.settings || {});
+    s.habits = Array.isArray(s.habits) ? s.habits : base.habits;
+    return s;
+  } catch(e){ return null; }
+}
+function save(){ writeStore(JSON.stringify(state)); }
+
+function getDay(key){
+  let d = state.days[key];
+  if (!d) return blankDay();
+  // repair shape
+  if (!Array.isArray(d.big3) || d.big3.length !== 3) d.big3 = blankDay().big3;
+  if (!d.habits) d.habits = {};
+  return d;
+}
+function editDay(key){
+  if (!state.days[key]) state.days[key] = blankDay();
+  const d = state.days[key];
+  if (!Array.isArray(d.big3) || d.big3.length !== 3) d.big3 = blankDay().big3;
+  if (!d.habits) d.habits = {};
+  return d;
+}
+function hasEntry(key){ return !!state.days[key]; }
+
+/* score: every pillar weighs the same; Big 3 gives fractional credit */
+function scoreOf(d){
+  const parts = [];
+  parts.push(Math.min(1, (d.sales || 0) / state.settings.salesTarget));
+  parts.push(d.workout ? 1 : 0);
+  parts.push(d.big3.filter(t => t.d).length / 3);
+  state.habits.forEach(h => parts.push(d.habits[h.id] ? 1 : 0));
+  if (!parts.length) return 0;
+  return parts.reduce((a,b) => a+b, 0) / parts.length;
+}
+function scoreFor(key){ return hasEntry(key) ? scoreOf(getDay(key)) : null; }
+
+function currentStreak(){
+  const th = state.settings.threshold;
+  let cursor = new Date();
+  const today = getDay(todayISO());
+  if (!today.rest && scoreOf(today) < th) cursor = addDays(cursor, -1);
+  let n = 0;
+  for (let i = 0; i < 2000; i++){
+    const k = iso(cursor);
+    if (!hasEntry(k)) break;
+    const d = getDay(k);
+    if (d.rest){ cursor = addDays(cursor, -1); continue; }
+    if (scoreOf(d) >= th){ n++; cursor = addDays(cursor, -1); } else break;
+  }
+  return n;
+}
+function bestStreak(){
+  const keys = Object.keys(state.days).sort();
+  if (!keys.length) return 0;
+  const th = state.settings.threshold;
+  let best = 0, run = 0;
+  let cursor = fromISO(keys[0]);
+  const end = fromISO(keys[keys.length-1]);
+  while (cursor <= end){
+    const k = iso(cursor);
+    if (hasEntry(k)){
+      const d = getDay(k);
+      if (d.rest){ /* neutral */ }
+      else if (scoreOf(d) >= th){ run++; best = Math.max(best, run); }
+      else run = 0;
+    } else run = 0;
+    cursor = addDays(cursor, 1);
+  }
+  return best;
+}
+
+function windowDays(n, endDate){
+  const end = endDate || new Date();
+  const out = [];
+  for (let i = n-1; i >= 0; i--){
+    const d = addDays(end, -i);
+    out.push({ key: iso(d), date: d });
+  }
+  return out;
+}
+
+/* ============================ sample data ============================ */
+function makeRng(seed){
+  let s = seed >>> 0;
+  return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function seedSample(){
+  const rnd = makeRng(20260823);
+  const N = 126; // 18 weeks
+  const days = {};
+  const big3Pool = [
+    "Send 30 outbound emails","Follow up with Northwind","Ship pricing page copy",
+    "Book 3 demos","Write Q4 sales plan","Call back inbound leads",
+    "Draft the Acme proposal","Clean up the CRM","Record the demo walkthrough",
+    "Rework the cold-call script","Close out the Vance contract","Prep Thursday's pitch"
+  ];
+  const workouts = ["Push day","Pull day","Legs","5k run","Jiu-jitsu","Kettlebells","Long walk + core"];
+  const list = windowDays(N);
+  list.forEach((it, i) => {
+    const dow = it.date.getDay();
+    const ramp = i / N;                       // gets better over time
+    const d = blankDay();
+    const weekend = (dow === 0 || dow === 6);
+    if (weekend) d.rest = true;
+    if (d.rest){
+      d.sales = 0;
+      d.workout = rnd() < 0.3;
+    } else if (weekend){
+      d.sales = Math.round((rnd() * 2) * 4) / 4;
+      d.workout = rnd() < 0.5 + ramp * 0.2;
+    } else {
+      const base = 2.6 + ramp * 2.0;
+      d.sales = Math.max(0, Math.round((base + (rnd() - 0.45) * 2.0) * 4) / 4);
+      d.workout = rnd() < 0.62 + ramp * 0.3;
+    }
+    if (d.workout) d.workoutNote = workouts[Math.floor(rnd() * workouts.length)];
+    const nDone = weekend ? Math.floor(rnd() * 2) : Math.min(3, Math.floor(rnd() * 2.0 + ramp * 2.4));
+    for (let k = 0; k < 3; k++){
+      d.big3[k].t = big3Pool[Math.floor(rnd() * big3Pool.length)];
+      d.big3[k].d = k < nDone;
+    }
+    d.habits = { read: rnd() < 0.5 + ramp * 0.38, plan: rnd() < 0.55 + ramp * 0.36 };
+    days[it.key] = d;
+  });
+  // make the run-up to today a clean streak, so the dashboard shows the rule working
+  for (let i = 1; i <= 9; i++){
+    const k = iso(addDays(new Date(), -i));
+    const d = days[k];
+    if (!d || d.rest) continue;
+    d.sales = Math.max(d.sales, state.settings.salesTarget + (i % 3) * 0.25);
+    d.workout = true;
+    if (!d.workoutNote) d.workoutNote = workouts[i % workouts.length];
+    d.big3.forEach(t => { t.d = true; });
+    state.habits.forEach(h => { d.habits[h.id] = true; });
+  }
+
+  // today: partly done, so the Today view looks live
+  const t = days[todayISO()];
+  if (t){
+    t.rest = false;
+    t.sales = 2.25;
+    t.workout = false;
+    t.workoutNote = "";
+    t.big3 = [
+      {t:"Book 3 demos", d:true},
+      {t:"Send the Acme proposal", d:false},
+      {t:"Rework the cold-call script", d:false}
+    ];
+    t.habits = { read:true, plan:false };
+    t.note = "";
+  }
+  state.days = days;
+  state.seeded = true;
+  save();
+}
+
+/* ============================ view state ============================ */
+let selected = todayISO();
+let view = "today";
+
+/* ============================ helpers ============================ */
+const $ = sel => document.querySelector(sel);
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+const pct = x => Math.round(x * 100);
+function hoursLabel(h){
+  const whole = Math.floor(h);
+  const mins = Math.round((h - whole) * 60);
+  if (mins === 0) return whole + "h";
+  if (whole === 0) return mins + "m";
+  return whole + "h " + mins + "m";
+}
+function level(score){
+  if (score <= 0) return 0;
+  if (score < 0.35) return 1;
+  if (score < 0.6) return 2;
+  if (score < 0.8) return 3;
+  if (score < 1) return 4;
+  return 5;
+}
+function relLabel(key){
+  const t = todayISO();
+  if (key === t) return "today";
+  if (key === iso(addDays(new Date(), -1))) return "yesterday";
+  if (key === iso(addDays(new Date(), 1))) return "tomorrow";
+  return "";
+}
+
+/* ============================ tooltip ============================ */
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const host = e.target.closest ? e.target.closest("[data-tip]") : null;
+  if (!host){ tip.hidden = true; return; }
+  tip.innerHTML = host.getAttribute("data-tip");
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY - r.height - 12;
+  if (x + r.width > window.innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y < 8) y = e.clientY + 18;
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+});
+document.addEventListener("scroll", () => { tip.hidden = true; }, true);
+
+/* ============================ TODAY view ============================ */
+function renderBig3Rows(){
+  const host = $("#big3Rows");
+  host.innerHTML = "";
+  for (let i = 0; i < 3; i++){
+    const row = el("div", "b3row");
+    const num = el("span", "b3num mono", String(i+1));
+    const btn = el("button", "toggle");
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "Mark Big 3 item " + (i+1) + " done");
+    btn.innerHTML = '<span class="box"><svg viewBox="0 0 12 12" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3 4.6 9 10 3"/></svg></span>';
+    btn.addEventListener("click", () => {
+      const d = editDay(selected);
+      d.big3[i].d = !d.big3[i].d;
+      save(); refreshToday();
+    });
+    const inp = el("input", "b3input");
+    inp.placeholder = i === 0 ? "The one that matters most\u2026" : "Next priority\u2026";
+    inp.addEventListener("input", () => {
+      const d = editDay(selected);
+      d.big3[i].t = inp.value;
+      save();
+    });
+    row.appendChild(num); row.appendChild(btn); row.appendChild(inp);
+    host.appendChild(row);
+  }
+}
+
+function renderHabits(){
+  const host = $("#habitRow");
+  host.innerHTML = "";
+  const d = getDay(selected);
+  state.habits.forEach(h => {
+    const wrap = el("span", "hab");
+    const btn = el("button", "toggle");
+    btn.setAttribute("aria-pressed", d.habits[h.id] ? "true" : "false");
+    btn.innerHTML = '<span class="box"><svg viewBox="0 0 12 12" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3 4.6 9 10 3"/></svg></span>';
+    btn.appendChild(el("span", null, h.name));
+    btn.addEventListener("click", () => {
+      const day = editDay(selected);
+      day.habits[h.id] = !day.habits[h.id];
+      save(); renderHabits(); refreshToday();
+    });
+    const kill = el("button", "kill", "\u00D7");
+    kill.title = "Remove " + h.name;
+    kill.addEventListener("click", ev => {
+      ev.stopPropagation();
+      askConfirm("Stop tracking \u201C" + h.name + "\u201D?", "Remove it", () => {
+        state.habits = state.habits.filter(x => x.id !== h.id);
+        save(); renderHabits(); refreshToday();
+      });
+    });
+    wrap.appendChild(btn); wrap.appendChild(kill);
+    host.appendChild(wrap);
+  });
+  const add = el("button", "addhab", "+ Add a commitment");
+  add.addEventListener("click", () => {
+    const form = el("span", "habform");
+    const inp = el("input", "habinput");
+    inp.placeholder = "e.g. 20 cold calls";
+    inp.maxLength = 40;
+    inp.setAttribute("aria-label", "Name of the daily commitment to add");
+    const ok = el("button", "textbtn", "Add");
+    const no = el("button", "textbtn", "Cancel");
+    const commit = () => {
+      const name = inp.value.trim();
+      if (!name){ renderHabits(); return; }
+      state.habits.push({ id: "h" + Date.now().toString(36), name: name.slice(0, 40) });
+      save(); renderHabits(); refreshToday();
+    };
+    ok.addEventListener("click", commit);
+    no.addEventListener("click", () => renderHabits());
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault(); commit(); }
+      else if (e.key === "Escape"){ e.preventDefault(); renderHabits(); }
+    });
+    form.appendChild(inp); form.appendChild(ok); form.appendChild(no);
+    add.replaceWith(form);
+    inp.focus();
+  });
+  host.appendChild(add);
+}
+
+function renderWeekStrip(){
+  const host = $("#weekStrip");
+  host.innerHTML = "";
+  const start = startOfWeek(fromISO(selected));
+  const t = todayISO();
+  for (let i = 0; i < 7; i++){
+    const date = addDays(start, i);
+    const key = iso(date);
+    const cell = el("button", "wcell" + (key === selected ? " is-sel" : ""));
+    cell.appendChild(el("span", "wd", DAYNAMES[date.getDay()].slice(0,2)));
+    cell.appendChild(el("span", "wn", String(date.getDate())));
+    const dot = el("span", "wdot");
+    const day = hasEntry(key) ? getDay(key) : null;
+    if (day && day.rest){ dot.style.background = "transparent"; dot.style.boxShadow = "inset 0 0 0 1.5px var(--rule-2)"; }
+    else if (day){
+      const lv = level(scoreOf(day));
+      dot.style.background = lv === 0 ? "var(--surface-3)" : "var(--r" + lv + ")";
+    }
+    if (key > t) cell.style.opacity = ".5";
+    cell.appendChild(dot);
+    cell.addEventListener("click", () => { selected = key; renderToday(true); });
+    host.appendChild(cell);
+  }
+}
+
+/* full = also reset input field values (day changed) */
+function renderToday(full){
+  const key = selected;
+  const d = getDay(key);
+  const date = fromISO(key);
+  const rel = relLabel(key);
+
+  $("#dayLabel").innerHTML = DAYNAMES[date.getDay()] + " " + MONTHS[date.getMonth()] + " " + date.getDate() +
+    (rel ? '<span class="rel">' + rel + "</span>" : "");
+  $("#nextDay").disabled = key >= todayISO();
+  $("#salesTargetLabel").textContent = "target " + state.settings.salesTarget + "h";
+
+  if (full){
+    $("#workoutNote").value = d.workoutNote || "";
+    $("#dayNote").value = d.note || "";
+    const rows = document.querySelectorAll("#big3Rows .b3row");
+    rows.forEach((row, i) => { row.querySelector(".b3input").value = d.big3[i].t || ""; });
+    renderHabits();
+  }
+  renderWeekStrip();
+  refreshToday();
+}
+
+/* update everything derived from the day's values, without touching text inputs */
+function refreshToday(){
+  const d = getDay(selected);
+  const s = scoreOf(d);
+  const tgt = state.settings.salesTarget;
+
+  $("#dayScore").textContent = pct(s) + "%";
+  const th = state.settings.threshold;
+  let sub;
+  if (d.rest) sub = "Rest day \u2014 doesn't count against the streak.";
+  else if (s >= th) sub = "Counts for the streak.";
+  else sub = "Needs " + pct(th) + "% to count for the streak.";
+  $("#dayScoreSub").textContent = sub;
+  $("#dayMeter").style.width = pct(s) + "%";
+
+  // pills
+  const pb = $("#pillbar");
+  pb.innerHTML = "";
+  const b3done = d.big3.filter(x => x.d).length;
+  const items = [
+    ["Sales " + hoursLabel(d.sales) + " / " + tgt + "h", d.sales >= tgt ? "ok" : (d.sales > 0 ? "part" : "miss")],
+    ["Workout", d.workout ? "ok" : "miss"],
+    ["Big 3 " + b3done + "/3", b3done === 3 ? "ok" : (b3done > 0 ? "part" : "miss")]
+  ];
+  state.habits.forEach(h => items.push([h.name, d.habits[h.id] ? "ok" : "miss"]));
+  items.forEach(([label, cls]) => {
+    const p = el("span", "pill " + cls);
+    p.appendChild(el("i"));
+    p.appendChild(el("span", null, label));
+    pb.appendChild(p);
+  });
+
+  // sales lane
+  $("#salesValue").innerHTML = hoursLabel(d.sales).replace(/([a-z])/g, "<small>$1</small>");
+  const w = Math.min(100, (d.sales / tgt) * 100);
+  const fill = $("#salesFill");
+  fill.style.width = w + "%";
+  fill.classList.toggle("full", w >= 100);
+  const track = $("#salesTrack");
+  track.querySelectorAll(".tick").forEach(n => n.remove());
+  for (let i = 1; i < tgt; i++){
+    const tk = el("span", "tick");
+    tk.style.left = (i / tgt * 100) + "%";
+    track.appendChild(tk);
+  }
+  track.setAttribute("data-tip", "<b>" + hoursLabel(d.sales) + "</b> of a " + tgt + "h target");
+
+  // workout
+  const wb = $("#workoutBtn");
+  wb.setAttribute("aria-pressed", d.workout ? "true" : "false");
+  $("#workoutLabel").textContent = d.workout ? "Done" : "Not yet";
+
+  // big 3
+  $("#big3Value").innerHTML = b3done + "<small>/3</small>";
+  document.querySelectorAll("#big3Rows .b3row").forEach((row, i) => {
+    row.classList.toggle("done", d.big3[i].d);
+    row.querySelector(".toggle").setAttribute("aria-pressed", d.big3[i].d ? "true" : "false");
+  });
+
+  // habits (state only, no re-render \u2014 keeps focus)
+  document.querySelectorAll("#habitRow .hab").forEach((wrap, i) => {
+    const h = state.habits[i];
+    if (h) wrap.querySelector(".toggle").setAttribute("aria-pressed", d.habits[h.id] ? "true" : "false");
+  });
+
+  $("#restToggle").setAttribute("aria-pressed", d.rest ? "true" : "false");
+  $("#restToggle").classList.toggle("is-on", !!d.rest);
+
+  renderWeekStrip();
+  renderTopStreak();
+}
+
+function renderTopStreak(){
+  const n = currentStreak();
+  $("#topStreak").innerHTML = "<b>" + n + "</b><span>day" + (n === 1 ? "" : "s") + " on streak</span>";
+}
+
+/* ============================ DASHBOARD ============================ */
+function renderTiles(){
+  const host = $("#tiles");
+  host.innerHTML = "";
+  const tgt = state.settings.salesTarget;
+
+  // sales this week
+  const wkStart = startOfWeek(new Date());
+  let wkSales = 0;
+  for (let i = 0; i < 7; i++){
+    const k = iso(addDays(wkStart, i));
+    if (hasEntry(k)) wkSales += getDay(k).sales || 0;
+  }
+  let prevSales = 0;
+  const prevStart = addDays(wkStart, -7);
+  for (let i = 0; i < 7; i++){
+    const k = iso(addDays(prevStart, i));
+    if (hasEntry(k)) prevSales += getDay(k).sales || 0;
+  }
+  const weeklyTarget = tgt * state.settings.salesDays;
+
+  // last 30 days
+  const last30 = windowDays(30).filter(x => hasEntry(x.key));
+  const active30 = last30.filter(x => !getDay(x.key).rest);
+  const workouts = last30.filter(x => getDay(x.key).workout).length;
+  const big3 = last30.reduce((a, x) => a + getDay(x.key).big3.filter(t => t.d).length, 0);
+  const avg = active30.length ? active30.reduce((a, x) => a + scoreOf(getDay(x.key)), 0) / active30.length : 0;
+
+  const prev30 = windowDays(30, addDays(new Date(), -30)).filter(x => hasEntry(x.key) && !getDay(x.key).rest);
+  const prevAvg = prev30.length ? prev30.reduce((a, x) => a + scoreOf(getDay(x.key)), 0) / prev30.length : 0;
+
+  const tiles = [
+    {
+      label: "Sales hours this week",
+      value: Math.round(wkSales * 10) / 10, unit: " / " + weeklyTarget + "h",
+      delta: wkSales - prevSales, deltaLabel: "vs last week", deltaUnit: "h"
+    },
+    { label: "Workouts, last 30 days", value: workouts, unit: " / 30" },
+    { label: "Big 3 tasks closed", value: big3, unit: " in 30 days" },
+    {
+      label: "Average day score", value: pct(avg), unit: "%",
+      delta: pct(avg) - pct(prevAvg), deltaLabel: "vs prior 30 days", deltaUnit: "pt",
+      spark: windowDays(14).map(x => hasEntry(x.key) ? scoreOf(getDay(x.key)) : 0)
+    }
+  ];
+
+  tiles.forEach(t => {
+    const c = el("div", "tile");
+    c.appendChild(el("div", "eyebrow", t.label));
+    const v = el("div", "tval");
+    v.innerHTML = t.value + (t.unit ? "<small>" + t.unit + "</small>" : "");
+    c.appendChild(v);
+    if (t.delta !== undefined){
+      const up = t.delta > 0, flat = Math.abs(t.delta) < 0.05;
+      const dd = el("div", "tdelta" + (flat ? "" : (up ? " up" : " down")));
+      const sign = flat ? "\u00B1" : (up ? "\u25B2 " : "\u25BC ");
+      dd.textContent = sign + Math.abs(Math.round(t.delta * 10) / 10) + t.deltaUnit + " " + t.deltaLabel;
+      c.appendChild(dd);
+    }
+    if (t.spark) c.appendChild(sparkline(t.spark));
+    host.appendChild(c);
+  });
+}
+
+function sparkline(vals){
+  const W = 120, H = 26, n = vals.length;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("class", "spark");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const x = i => (i / (n - 1)) * (W - 4) + 2;
+  const y = v => H - 3 - v * (H - 7);
+  let dLine = "", dArea = "M " + x(0) + " " + H;
+  vals.forEach((v, i) => {
+    dLine += (i ? " L " : "M ") + x(i) + " " + y(v);
+    dArea += " L " + x(i) + " " + y(v);
+  });
+  dArea += " L " + x(n-1) + " " + H + " Z";
+  const area = document.createElementNS(svg.namespaceURI, "path");
+  area.setAttribute("d", dArea); area.setAttribute("fill", "var(--accent)"); area.setAttribute("opacity", ".1");
+  const line = document.createElementNS(svg.namespaceURI, "path");
+  line.setAttribute("d", dLine); line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "var(--accent)"); line.setAttribute("stroke-width", "2");
+  line.setAttribute("vector-effect", "non-scaling-stroke");
+  line.setAttribute("stroke-linejoin", "round"); line.setAttribute("stroke-linecap", "round");
+  const dot = document.createElementNS(svg.namespaceURI, "circle");
+  dot.setAttribute("cx", x(n-1)); dot.setAttribute("cy", y(vals[n-1])); dot.setAttribute("r", "2.6");
+  dot.setAttribute("fill", "var(--accent)");
+  svg.appendChild(area); svg.appendChild(line); svg.appendChild(dot);
+  return svg;
+}
+
+function renderHeatmap(){
+  const WEEKS = 18;
+  const grid = $("#hmGrid");
+  const months = $("#hmMonths");
+  grid.innerHTML = ""; months.innerHTML = "";
+  const thisWeek = startOfWeek(new Date());
+  const start = addDays(thisWeek, -7 * (WEEKS - 1));
+  const t = todayISO();
+
+  $("#hmRange").textContent = MONTHS[start.getMonth()] + " " + start.getDate() + " \u2192 today";
+  months.style.gridTemplateColumns = "repeat(" + WEEKS + ", 14px)";
+
+  let lastMonth = -1;
+  for (let w = 0; w < WEEKS; w++){
+    const m = addDays(start, w * 7).getMonth();
+    const span = el("span");
+    if (m !== lastMonth){ span.textContent = MONTHS[m]; lastMonth = m; }
+    months.appendChild(span);
+  }
+  for (let w = 0; w < WEEKS; w++){
+    for (let dow = 0; dow < 7; dow++){
+      const date = addDays(start, w * 7 + dow);
+      const key = iso(date);
+      const cell = el("div", "cell");
+      if (key > t){ cell.style.visibility = "hidden"; grid.appendChild(cell); continue; }
+      const label = DAYNAMES[date.getDay()].slice(0,3) + " " + MONTHS[date.getMonth()] + " " + date.getDate();
+      if (!hasEntry(key)){
+        cell.className = "cell e";
+        cell.setAttribute("data-tip", "<b>" + label + "</b><br>No entry");
+      } else {
+        const d = getDay(key);
+        if (d.rest){
+          cell.className = "cell rest";
+          cell.setAttribute("data-tip", "<b>" + label + "</b><br>Rest day");
+        } else {
+          const s = scoreOf(d);
+          cell.className = "cell l" + level(s);
+          const b3 = d.big3.filter(x => x.d).length;
+          cell.setAttribute("data-tip",
+            "<b>" + label + " \u2014 " + pct(s) + "%</b><br>" +
+            "Sales " + hoursLabel(d.sales) + " \u00B7 " + (d.workout ? "workout done" : "no workout") + " \u00B7 Big 3 " + b3 + "/3");
+        }
+      }
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function renderWeeklyChart(){
+  const WEEKS = 12;
+  const plot = $("#plot"), xaxis = $("#xaxis"), yaxis = $("#yaxis");
+  plot.innerHTML = ""; xaxis.innerHTML = ""; yaxis.innerHTML = "";
+
+  const thisWeek = startOfWeek(new Date());
+  const target = state.settings.salesTarget * state.settings.salesDays;
+  const data = [];
+  for (let w = WEEKS - 1; w >= 0; w--){
+    const ws = addDays(thisWeek, -7 * w);
+    let sum = 0;
+    for (let i = 0; i < 7; i++){
+      const k = iso(addDays(ws, i));
+      if (hasEntry(k)) sum += getDay(k).sales || 0;
+    }
+    data.push({ start: ws, hours: Math.round(sum * 10) / 10, current: w === 0 });
+  }
+  const rawMax = Math.max(target, ...data.map(d => d.hours));
+  const step = rawMax <= 20 ? 5 : (rawMax <= 45 ? 10 : 20);
+  const max = Math.ceil(rawMax / step) * step;
+
+  for (let v = max; v >= 0; v -= step){
+    yaxis.appendChild(el("span", null, String(v)));
+    if (v > 0 && v < max){
+      const g = el("div", "gridline");
+      g.style.bottom = (v / max * 100) + "%";
+      plot.appendChild(g);
+    }
+  }
+  const topG = el("div", "gridline"); topG.style.bottom = "100%"; plot.appendChild(topG);
+  plot.appendChild(el("div", "baseline"));
+
+  const tl = el("div", "targetline");
+  tl.style.bottom = (target / max * 100) + "%";
+  const tlab = el("b", null, "Mon\u2013Fri target " + target + "h");
+  tl.appendChild(tlab);
+  plot.appendChild(tl);
+
+  const cols = el("div", "cols");
+  let lastAxisMonth = -1;
+  data.forEach(d => {
+    const col = el("div", "col");
+    const bar = el("div", "bar" + (d.current ? "" : ""));
+    bar.style.height = Math.max(1, (d.hours / max) * 100) + "%";
+    if (!d.current && d.hours < target) bar.classList.add("dim");
+    const wkEnd = addDays(d.start, 6);
+    bar.setAttribute("data-tip",
+      "<b>" + MONTHS[d.start.getMonth()] + " " + d.start.getDate() + " \u2013 " +
+      MONTHS[wkEnd.getMonth()] + " " + wkEnd.getDate() + "</b><br>" +
+      d.hours + "h sold \u00B7 target " + target + "h" + (d.current ? "<br>week in progress" : ""));
+    col.appendChild(bar);
+    if (d.current){
+      const lab = el("div", "collab", d.hours + "h");
+      lab.style.bottom = Math.max(1, (d.hours / max) * 100) + "%";
+      col.appendChild(lab);
+    }
+    cols.appendChild(col);
+    const m = d.start.getMonth();
+    xaxis.appendChild(el("span", null, (m !== lastAxisMonth ? MONTHS[m] + " " : "") + d.start.getDate()));
+    lastAxisMonth = m;
+  });
+  plot.appendChild(cols);
+}
+
+function renderConsistency(){
+  const host = $("#cons");
+  host.innerHTML = "";
+  const days = windowDays(30).filter(x => hasEntry(x.key) && !getDay(x.key).rest).map(x => getDay(x.key));
+  if (!days.length){
+    host.appendChild(el("div", "cons-label", "Nothing logged in the last 30 days yet \u2014 the hit rates fill in as you check things off."));
+    return;
+  }
+  const n = days.length;
+  const tgt = state.settings.salesTarget;
+  const rows = [
+    ["Sales \u2014 full " + tgt + " hours", days.filter(d => d.sales >= tgt).length],
+    ["Sales \u2014 at least half", days.filter(d => d.sales >= tgt / 2).length],
+    ["Workout done", days.filter(d => d.workout).length],
+    ["Big 3 \u2014 all three closed", days.filter(d => d.big3.filter(t => t.d).length === 3).length],
+    ["Big 3 \u2014 at least one closed", days.filter(d => d.big3.some(t => t.d)).length]
+  ];
+  state.habits.forEach(h => rows.push([h.name, days.filter(d => d.habits[h.id]).length]));
+
+  rows.forEach(([label, hit]) => {
+    const p = hit / n;
+    const row = el("div", "cons-row");
+    row.appendChild(el("div", "cons-label", label));
+    const track = el("div", "cons-track");
+    const fill = el("div", "cons-fill");
+    fill.style.width = Math.max(0, p * 100) + "%";
+    track.appendChild(fill);
+    track.setAttribute("data-tip", "<b>" + hit + " of " + n + " days</b><br>" + label);
+    row.appendChild(track);
+    row.appendChild(el("div", "cons-val", pct(p) + "%"));
+    host.appendChild(row);
+  });
+}
+
+function renderTable(){
+  const host = $("#tbl");
+  host.innerHTML = "";
+  const tbl = el("table");
+  const head = el("tr");
+  ["Date","Sales","Workout","Big 3"].forEach(h => head.appendChild(el("th", null, h)));
+  state.habits.forEach(h => head.appendChild(el("th", null, h.name)));
+  head.appendChild(el("th", null, "Score"));
+  const thead = el("thead"); thead.appendChild(head); tbl.appendChild(thead);
+
+  const body = el("tbody");
+  windowDays(14).slice().reverse().forEach(x => {
+    const tr = el("tr");
+    const date = x.date;
+    tr.appendChild(el("td", null, DAYNAMES[date.getDay()].slice(0,3) + " " + MONTHS[date.getMonth()] + " " + date.getDate()));
+    if (!hasEntry(x.key)){
+      const td = el("td", null, "\u2014 no entry \u2014");
+      td.colSpan = 3 + state.habits.length + 1;
+      td.style.textAlign = "left";
+      tr.appendChild(td); body.appendChild(tr); return;
+    }
+    const d = getDay(x.key);
+    tr.appendChild(el("td", null, d.sales ? hoursLabel(d.sales) : "\u2014"));
+    tr.appendChild(el("td", null, d.workout ? "yes" : "no"));
+    tr.appendChild(el("td", null, d.big3.filter(t => t.d).length + "/3"));
+    state.habits.forEach(h => tr.appendChild(el("td", null, d.habits[h.id] ? "yes" : "no")));
+    tr.appendChild(el("td", "big", d.rest ? "rest" : pct(scoreOf(d)) + "%"));
+    body.appendChild(tr);
+  });
+  tbl.appendChild(body);
+  host.appendChild(tbl);
+}
+
+function renderDash(){
+  const n = currentStreak();
+  const best = bestStreak();
+  $("#streakVal").textContent = n;
+  $("#streakSub").textContent = "day" + (n === 1 ? "" : "s") + " at " + pct(state.settings.threshold) + "%+ \u00B7 best run " + best;
+  const today = getDay(todayISO());
+  const s = scoreOf(today);
+  let note;
+  if (today.rest) note = "Today is marked as a rest day, so the streak is paused rather than broken. Rest days never count against you.";
+  else if (s >= state.settings.threshold) note = "Today is already logged at " + pct(s) + "% \u2014 the streak is safe. A day counts once you clear " + pct(state.settings.threshold) + "% of your commitments.";
+  else note = "Today sits at " + pct(s) + "%. Clear " + pct(state.settings.threshold) + "% to extend the run \u2014 the fastest lever is usually the last hour of sales.";
+  $("#streakNote").textContent = note;
+
+  renderTiles();
+  renderHeatmap();
+  renderWeeklyChart();
+  renderConsistency();
+  renderTable();
+  renderTopStreak();
+}
+
+/* ---- in-page confirm: sandboxed frames block window.confirm() ---- */
+let pendingConfirm = null;
+function askConfirm(msg, yesLabel, fn){
+  pendingConfirm = fn;
+  $("#confirmMsg").textContent = msg;
+  $("#confirmYes").textContent = yesLabel;
+  $("#confirmBar").hidden = false;
+  $("#confirmYes").focus();
+}
+function closeConfirm(){ pendingConfirm = null; $("#confirmBar").hidden = true; }
+$("#confirmYes").addEventListener("click", () => {
+  const fn = pendingConfirm; closeConfirm(); if (fn) fn();
+});
+$("#confirmNo").addEventListener("click", closeConfirm);
+
+/* ============================ wiring ============================ */
+function setView(v){
+  view = v;
+  document.querySelectorAll(".tab").forEach(b => {
+    const on = b.dataset.view === v;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  $("#view-today").hidden = v !== "today";
+  $("#view-dash").hidden = v !== "dash";
+  if (v === "dash") renderDash();
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+$("#prevDay").addEventListener("click", () => { selected = iso(addDays(fromISO(selected), -1)); renderToday(true); });
+$("#nextDay").addEventListener("click", () => {
+  if (selected >= todayISO()) return;
+  selected = iso(addDays(fromISO(selected), 1)); renderToday(true);
+});
+$("#jumpToday").addEventListener("click", () => { selected = todayISO(); renderToday(true); });
+$("#restToggle").addEventListener("click", () => {
+  const d = editDay(selected); d.rest = !d.rest; save(); refreshToday();
+});
+
+document.querySelectorAll("[data-sales]").forEach(b => {
+  b.addEventListener("click", () => {
+    const d = editDay(selected);
+    const v = b.dataset.sales;
+    if (v === "reset") d.sales = 0;
+    else d.sales = Math.max(0, Math.round((d.sales + parseFloat(v)) * 4) / 4);
+    save(); refreshToday();
+  });
+});
+$("#workoutBtn").addEventListener("click", () => {
+  const d = editDay(selected); d.workout = !d.workout; save(); refreshToday();
+});
+$("#workoutNote").addEventListener("input", e => { editDay(selected).workoutNote = e.target.value; save(); });
+$("#dayNote").addEventListener("input", e => { editDay(selected).note = e.target.value; save(); });
+
+$("#loadSample").addEventListener("click", () => {
+  askConfirm("Replace everything with 18 weeks of sample data?", "Reload sample", () => {
+    state = defaultState(); seedSample(); selected = todayISO(); setView("today"); boot(false);
+  });
+});
+$("#wipe").addEventListener("click", () => {
+  const n = Object.keys(state.days).length;
+  askConfirm("Delete all " + n + " logged day" + (n === 1 ? "" : "s") + "? This cannot be undone.", "Yes, clear it", () => {
+    clearStore();
+    state = defaultState(); state.seeded = false; save();
+    selected = todayISO(); setView("today"); boot(false);
+  });
+});
+$("#dumpBtn").addEventListener("click", () => {
+  $("#dataText").value = JSON.stringify(state);
+  $("#ioMsg").textContent = "Copy this text somewhere safe.";
+});
+$("#restoreBtn").addEventListener("click", () => {
+  try {
+    const s = JSON.parse($("#dataText").value);
+    if (!s || !s.days) throw new Error("no days");
+    state = s;
+    state.settings = Object.assign(defaultState().settings, state.settings || {});
+    state.habits = Array.isArray(state.habits) ? state.habits : defaultState().habits;
+    save(); selected = todayISO(); boot(false);
+    $("#ioMsg").textContent = "Restored.";
+  } catch(e){
+    $("#ioMsg").textContent = "That text isn't a valid backup.";
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#confirmBar").hidden){ closeConfirm(); return; }
+  if (e.target.matches("input, textarea")) return;
+  if (e.key === "ArrowLeft" && view === "today") $("#prevDay").click();
+  if (e.key === "ArrowRight" && view === "today") $("#nextDay").click();
+});
+
+/* ============================ boot ============================ */
+function boot(first){
+  if (first){
+    renderBig3Rows();
+  }
+  const count = Object.keys(state.days).length;
+  $("#footNote").textContent = state.seeded && count > 0
+    ? count + " days logged. Sample data is loaded \u2014 clear it when you're ready to track for real."
+    : count + " days logged. Everything is saved in this browser only.";
+  renderToday(true);
+  if (view === "dash") renderDash();
+}
+
+state = load();
+if (!state){
+  state = defaultState();
+  seedSample();
+}
+boot(true);
+</script>
